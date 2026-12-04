@@ -9,6 +9,8 @@ declare global {
 		interface EditorLanguageOptions {
 			aliases?: string[];
 			filenameMatchers?: RegExp[];
+			/** Mode whose formatter (and Prettier parser) this mode reuses. */
+			formatAs?: string;
 		}
 
 		interface EditorLanguageMode {
@@ -32,6 +34,7 @@ declare global {
 				extensions: string | readonly string[],
 				caption?: string,
 				loader?: EditorLanguageLoader,
+				options?: EditorLanguageOptions,
 			): void;
 			unregister(name: string): void;
 			add(

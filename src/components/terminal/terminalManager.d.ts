@@ -14,7 +14,7 @@ declare namespace Acode {
 
 		clear(id: string): void;
 
-		close(id: string): void;
+		close(id: string): Promise<void>;
 
 		moreOptions: TerminalTouchSelectionMoreOptionsApi;
 

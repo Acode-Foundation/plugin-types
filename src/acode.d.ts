@@ -63,12 +63,15 @@ declare namespace Acode {
 	}
 
 	interface PluginContext {
-		created_at: number;
-		uuid: string;
+		/** Creation time in milliseconds since the epoch. */
+		readonly date: number;
 		grantedPermission(permission: string): Promise<boolean>;
 		listAllPermissions(): Promise<string[]>;
 		getSecret(key: string, defaultValue?: string): Promise<string>;
 		setSecret(key: string, value: string): Promise<void>;
+		deleteSecret(key: string): Promise<void>;
+		/** Remove every secret this plugin has stored. */
+		clearAllSecrets(): Promise<void>;
 	}
 
 	interface AppConfig {
@@ -750,6 +753,71 @@ declare namespace Acode {
 		 */
 		webview: WebViewApi;
 		windowresize: WindowResize;
+		/** Temporary orientation lock for a fullscreen session. */
+		orientation: Orientation;
+		/** Back button handling while an element is fullscreen. */
+		fullscreen: Fullscreen;
+	}
+
+	interface Orientation {
+		/** Resolves once the native request is accepted. */
+		lock(mode: "landscape" | "portrait"): Promise<void>;
+		/** Restore the previous orientation policy. */
+		unlock(): Promise<void>;
+	}
+
+	interface Fullscreen {
+		/**
+		 * Receive Back presses while an element is fullscreen, or pass `null`
+		 * to release them. The callback must exit fullscreen itself when it
+		 * wants to; if it throws or rejects, fullscreen is exited. Rejects when
+		 * nothing is fullscreen or the fullscreen session changes.
+		 */
+		setBackHandler(callback: (() => MaybePromise<void>) | null): Promise<void>;
+	}
+
+	type QuickToolsModifier = "shift" | "ctrl" | "alt" | "meta";
+
+	type QuickToolsAction =
+		| { type: "text"; text: string }
+		| {
+				type: "key";
+				key: string;
+				shiftKey: boolean;
+				altKey: boolean;
+				ctrlKey: boolean;
+				metaKey: boolean;
+		  }
+		| { type: "command"; command: string }
+		| { type: "modifier"; key: QuickToolsModifier };
+
+	interface QuickToolsAdapterState {
+		/** Whether quick tools are shown and active for the tab. */
+		enabled: boolean;
+		/** While busy, pending actions are cancelled and new ones are dropped. */
+		busy?: boolean;
+	}
+
+	/**
+	 * Routes quick tools input to a custom editor tab. The adapter owns every
+	 * editing action on its tab: unsupported actions never reach the code
+	 * editor. Paste arrives as a `text` action with the clipboard contents.
+	 */
+	interface QuickToolsAdapter<Selection = unknown> {
+		getState(): QuickToolsAdapterState;
+		/** Call `listener` whenever the state returned by `getState` changes. */
+		subscribe(listener: () => void): (() => void) | undefined;
+		canHandle(action: QuickToolsAction): boolean;
+		execute(
+			action: QuickToolsAction,
+			context: { signal: AbortSignal },
+		): MaybePromise<void>;
+		/** Snapshot the selection before a quick tools button takes focus. */
+		captureSelection?(): MaybePromise<Selection>;
+		restoreSelection?(selection: Selection): MaybePromise<void>;
+		focus?(): MaybePromise<void>;
+		cancel?(): void;
+		onError?(error: unknown): void;
 	}
 
 	interface AddIconOptions {
@@ -846,6 +914,16 @@ interface Acode {
 	): boolean;
 
 	listCommands(): Acode.RegisteredCommand[];
+
+	/**
+	 * Route quick tools input to a custom tab. Throws if the tab already has
+	 * an adapter. Returns a function that removes it; it is also removed when
+	 * the tab closes.
+	 */
+	registerQuickToolsAdapter<Selection = unknown>(
+		tab: Acode.EditorFile,
+		adapter: Acode.QuickToolsAdapter<Selection>,
+	): () => void;
 
 	joinUrl: Acode.Url["join"];
 	alert: Acode.Alert;

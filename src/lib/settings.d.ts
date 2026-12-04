@@ -104,14 +104,11 @@ declare namespace Acode {
 		rememberFolders: boolean;
 		diagonalScrolling: boolean;
 		reverseScrolling: boolean;
-		teardropTimeout: number;
-		teardropSize: number;
 		scrollSpeed: string;
 		customTheme: Record<string, string>;
 		relativeLineNumbers: boolean;
 		elasticTabstops: boolean;
 		rtlText: boolean;
-		hardWrap: boolean;
 		useTextareaForIME: boolean;
 		touchMoveThreshold: number;
 		quicktoolsItems: unknown[];
@@ -126,5 +123,44 @@ declare namespace Acode {
 		pluginsDisabled: Record<string, boolean>;
 		/** Active file/folder icon pack ID. Defaults to `"builtin"`. */
 		iconTheme: string;
+		/** Editor renderer. `"canvas"` is experimental. */
+		editorRenderer: "dom" | "canvas";
+		canvasBackend: "auto" | "webgl2" | "webgpu";
+		canvasGutterMarkers: "shared" | "columns" | "overlay";
+		canvasMagnifier: boolean;
+		stickyScroll: boolean;
+		stickyScrollMaxLines: number;
+		cursorWidth: number;
+		cursorBlinkRate: number;
+		wrappingIndent: "none" | "same" | "indent" | "deepIndent";
+		cursorController: boolean;
+		cursorControllerHaptics: boolean;
+		/** Percent. */
+		uiZoom: number;
+		appFont: string;
+		localWordCompletion: boolean;
+		languageCompletion: boolean;
+		useEmmet: boolean;
+		autoIndent: boolean;
+		codeFolding: boolean;
+		autoCloseBrackets: boolean;
+		bracketMatching: boolean;
+		highlightActiveLine: boolean;
+		highlightSelectionMatches: boolean;
+		autoCloseTags: boolean;
+		autoRenameTags: boolean;
+		scrollbarHeight: number;
+		scrollPastEnd: "none" | "small" | "medium" | "full";
+		useFileOperationExclusions: boolean;
+		lintGutter: boolean;
+		indentGuides: boolean;
+		rainbowBrackets: boolean;
+		shiftClickSelection: boolean;
+		showShareButton: boolean;
+		developerMode: boolean;
+		/** Prettier options per language. */
+		prettier: Record<string, unknown>;
+		/** Language server settings. */
+		lsp: Record<string, unknown>;
 	}
 }

@@ -22,7 +22,7 @@ declare namespace Acode {
 
 		markChanged: boolean;
 
-		onsave?: (event: FileEvent) => void;
+		onsave?: (event: SaveFileEvent) => void;
 		onchange?: (event: FileEvent) => void;
 		onfocus?: (event: FileEvent) => void;
 		onblur?: (event: FileEvent) => void;
@@ -55,6 +55,18 @@ declare namespace Acode {
 		uri: string;
 
 		eol: "windows" | "unix";
+
+		/** Line ending of the file on disk, before any unsaved change. */
+		readonly savedEol: "windows" | "unix";
+
+		/**
+		 * Whether the save controls apply to this tab. Custom tabs opt in by
+		 * handling the `save` event (or setting `onsave`).
+		 */
+		readonly canSave: boolean;
+
+		/** Restore this tab when the app reopens. Defaults to `true`. */
+		persistInSession: boolean;
 
 		editable: boolean;
 
@@ -110,6 +122,16 @@ declare namespace Acode {
 			},
 		): Promise<boolean | undefined>;
 
+		/** Whether the document differs from the saved version. */
+		hasUnsavedChanges(): boolean;
+
+		/** Load the document into its editor session. Reuses an in-flight load. */
+		load(): Promise<unknown>;
+
+		/**
+		 * Save the file. A custom tab handles the `save` event and calls
+		 * `event.respondWith(...)`.
+		 */
 		save(): Promise<boolean>;
 
 		saveAs(): Promise<boolean>;
@@ -150,8 +172,10 @@ declare namespace Acode {
 
 		render(): void;
 
+		on(event: "save", callback: (event: SaveFileEvent) => void): void;
 		on(event: FileEventType, callback: (event: FileEvent) => void): void;
 
+		off(event: "save", callback: (event: SaveFileEvent) => void): void;
 		off(event: FileEventType, callback: (event: FileEvent) => void): void;
 
 		addStyle(style: string): void;
@@ -226,6 +250,16 @@ declare namespace Acode {
 		preventDefault(): void;
 		readonly BUBBLING_PHASE: boolean;
 		readonly defaultPrevented: boolean;
+	}
+
+	interface SaveFileEvent extends FileEvent {
+		/** Whether this is a "Save as" request. */
+		readonly saveAs: boolean;
+		/**
+		 * Take over this save. Call once, synchronously during the event, and
+		 * resolve `true` only after a successful write.
+		 */
+		respondWith(result: MaybePromise<boolean>): void;
 	}
 
 	type FileEventType =
