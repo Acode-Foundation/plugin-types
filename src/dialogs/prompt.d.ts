@@ -27,6 +27,8 @@ declare namespace Acode {
 		match: RegExp;
 		required: boolean;
 		placeholder: string;
+		/** Ask the keyboard to capitalize the first letter. */
+		capitalize: boolean;
 		test: (value: T) => boolean;
 	}>;
 }

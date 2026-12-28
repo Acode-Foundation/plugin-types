@@ -15,6 +15,11 @@ declare namespace Acode {
 		settitle(title: string): void;
 		show(): void;
 		hide(): string;
+		/**
+		 * `true` from `hide()` until the page is shown again.
+		 * Available from versionCode 1034.
+		 */
+		readonly hiding: boolean;
 		body: HTMLElement;
 		innerHTML: string;
 		textContent: string;

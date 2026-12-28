@@ -1,4 +1,8 @@
 declare namespace Acode {
+	/**
+	 * Resolves with the picked item's value. When the dialog is dismissed the
+	 * promise stays pending, or rejects if `options` is `true`.
+	 */
 	interface Select {
 		(
 			title: string,
@@ -14,13 +18,28 @@ declare namespace Acode {
 
 		text: string;
 
+		/** Smaller line shown under the label. */
+		subText?: string;
+
 		icon?: string;
+
+		/** Show the icon of a file or folder. Takes priority over `icon`. */
+		fileIcon?: { name: string; kind?: "file" | "folder" };
 
 		disabled?: boolean;
 
 		letters?: string;
 
 		checkbox?: boolean;
+
+		/** Custom element for the end of the row. Overrides `checkbox`. */
+		tailElement?: HTMLElement;
+
+		ontailclick?: (event: Event) => void;
+
+		className?: string;
+
+		title?: string;
 	}
 
 	type SelectOptions = Partial<{
@@ -29,6 +48,8 @@ declare namespace Acode {
 		textTransform: boolean;
 
 		default: string;
+
+		className: string;
 
 		onCancel: () => void;
 
