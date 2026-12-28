@@ -44,5 +44,12 @@ declare namespace Acode {
 			isHTML?: boolean,
 			options?: ConfirmOptions & { returnState?: false },
 		): Promise<boolean>;
+		/** For options whose `returnState` isn't known at compile time. */
+		(
+			titleText: string,
+			message?: string,
+			isHTML?: boolean,
+			options?: ConfirmOptions,
+		): Promise<boolean | ConfirmState>;
 	}
 }

@@ -173,6 +173,20 @@ async function acodeCompatibilitySmoke() {
 		returnState: true,
 	});
 	void [accepted, confirmed, checked];
+	const confirmOptions: Acode.ConfirmOptions = { danger: true };
+	const typedResult: boolean | Acode.ConfirmState = await confirm(
+		"Delete",
+		"Continue?",
+		false,
+		confirmOptions,
+	);
+	const computedResult: boolean | Acode.ConfirmState = await confirm(
+		"Delete",
+		"Continue?",
+		false,
+		{ returnState: Boolean(confirmOptions.checkboxText) },
+	);
+	void [typedResult, computedResult];
 	const plainConfirm: boolean = await acode.confirm("Close", "Close it?");
 	void plainConfirm;
 
