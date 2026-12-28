@@ -4,6 +4,7 @@ declare namespace Acode {
 			$input: HTMLInputElement,
 			hints: Hint[] | HintCallback,
 			onSelect?: (value: string) => void,
+			options?: InputHintsOptions,
 		): {
 			getSelected(): HTMLLIElement | undefined;
 
@@ -11,9 +12,20 @@ declare namespace Acode {
 		};
 	}
 
+	interface InputHintsOptions {
+		/** Call the hint callback again whenever the input changes. */
+		dynamic?: boolean;
+	}
+
 	interface HintObj {
 		value: string;
 		text: string;
+		/**
+		 * Text to match the query with, instead of `text`.
+		 * Available from versionCode 1034.
+		 */
+		search?: string;
+		active?: boolean;
 	}
 
 	type Hint = string | HintObj;
@@ -27,5 +39,6 @@ declare namespace Acode {
 	type HintCallback = (
 		setHints: (hints: Array<Hint>) => void,
 		modification: HintModification,
+		query: string,
 	) => void;
 }

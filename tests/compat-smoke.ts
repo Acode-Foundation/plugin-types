@@ -163,6 +163,68 @@ async function acodeCompatibilitySmoke() {
 	void editorManager.restartLsp;
 	await editorManager.flushCacheWrites();
 
+	const confirm = acode.require("confirm");
+	const accepted: boolean = await confirm("Delete", "Continue?", false, {
+		confirmText: "Delete",
+		danger: true,
+	});
+	const { confirmed, checked } = await confirm("Reset", undefined, false, {
+		checkboxText: "Also clear layouts",
+		returnState: true,
+	});
+	void [accepted, confirmed, checked];
+	const confirmOptions: Acode.ConfirmOptions = { danger: true };
+	const typedResult: boolean | Acode.ConfirmState = await confirm(
+		"Delete",
+		"Continue?",
+		false,
+		confirmOptions,
+	);
+	const computedResult: boolean | Acode.ConfirmState = await confirm(
+		"Delete",
+		"Continue?",
+		false,
+		{ returnState: Boolean(confirmOptions.checkboxText) },
+	);
+	void [typedResult, computedResult];
+	const plainConfirm: boolean = await acode.confirm("Close", "Close it?");
+	void plainConfirm;
+
+	const Color = acode.require("Color");
+	const blended: string = Color("#ffffff").blend("#000000", 0.4).hex.toString();
+	void blended;
+	await acode.require("colorPicker")(blended, undefined, "Accent");
+
+	const ThemeBuilder = acode.require("themeBuilder");
+	const themes = acode.require("themes");
+	const theme = new ThemeBuilder("Example", "dark");
+	theme.dangerTextColor = "#ffffff";
+	theme.glassTint = {
+		page: "31, 31, 42",
+		floating: "42, 42, 57",
+		backdropFilter: "brightness(0.2)",
+		unfilteredOpacity: 1,
+	};
+	void theme.cssVariables;
+	themes.add(theme);
+	void themes.list().map(({ id }) => id);
+
+	const settings = acode.require("settings");
+	const onReload = () => {};
+	settings.on("reload", onReload);
+	settings.off("reload", onReload);
+	settings.on("update:maxFileSize", (size) => void size.toFixed());
+	void settings.getDefault("showWelcomeOnStart");
+	await settings.update({ fontSize: "14px" });
+
+	acode.require("inputHints")(document.createElement("input"), [
+		{ value: "js", text: "JavaScript", search: "javascript ecmascript" },
+	]);
+
+	editorManager.on("file-load-error", (file) => void file.loadError);
+	acode.execCommand("selectMoreAfter");
+	acode.execCommand("findAll");
+
 	acode.registerFormatter(
 		"com.example.plugin",
 		["ts"],

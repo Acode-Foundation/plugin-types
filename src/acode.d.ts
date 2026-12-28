@@ -686,7 +686,7 @@ declare namespace Acode {
 		actionstack: ActionStack;
 		addedfolder: AddedFolder;
 		alert: Alert;
-		color: Color;
+		color: ColorConstructor;
 		colorpicker: ColorPicker;
 		commands: Commands;
 		confirm: Confirm;
@@ -821,6 +821,11 @@ declare namespace Acode {
 	}
 
 	interface AddIconOptions {
+		/**
+		 * `true` paints the icon with the current text color. `false` also keeps
+		 * its colors in the sidebar, which otherwise shows images in one color
+		 * (versionCode 1034).
+		 */
 		monochrome?: boolean;
 	}
 
@@ -927,7 +932,10 @@ interface Acode {
 
 	joinUrl: Acode.Url["join"];
 	alert: Acode.Alert;
-	confirm: Acode.Confirm;
+	/**
+	 * Takes no options. Use `acode.require("confirm")` for those.
+	 */
+	confirm(title: string, message?: string): Promise<boolean>;
 	select: Acode.Select;
 	multiPrompt: Acode.MultiPrompt;
 	loader: Acode.Loader;
@@ -939,6 +947,11 @@ interface Acode {
 
 	setLoadingMessage(message: string): void;
 
+	/**
+	 * Resolves with `true` once the plugin has loaded, and rejects if it is not
+	 * loaded when startup finishes loading plugins. Before versionCode 1034 it
+	 * could resolve with `undefined`.
+	 */
 	waitForPlugin(pluginId: string): Promise<boolean>;
 
 	clearBrokenPluginMark(pluginId: string): void;

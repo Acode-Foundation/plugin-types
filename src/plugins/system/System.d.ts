@@ -298,12 +298,13 @@ interface System {
 
 	openInBrowser(src: string): void;
 
+	/** Launch an activity, with `extras` as its intent extras. */
 	launchApp(
 		app: string,
-		className: string | null,
-		data: string | null,
-		success: SystemSuccessCallback,
-		error: SystemErrorCallback,
+		className: string,
+		extras?: Record<string, string | number | boolean>,
+		success?: SystemSuccessCallback,
+		error?: SystemErrorCallback,
 	): void;
 
 	inAppBrowser(
@@ -327,10 +328,11 @@ interface System {
 		error: SystemErrorCallback,
 	): void;
 
+	/** `type` is one of the `KEYBOARD_MODE_*` settings values. */
 	setInputType(
 		type: string,
-		success: SystemSuccessCallback,
-		error: SystemErrorCallback,
+		success?: SystemSuccessCallback,
+		error?: SystemErrorCallback,
 	): void;
 
 	getGlobalSetting(

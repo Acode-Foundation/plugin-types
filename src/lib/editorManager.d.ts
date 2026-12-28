@@ -180,6 +180,7 @@ declare namespace Acode {
 		on(
 			event:
 				| "file-content-changed"
+				| "file-load-error"
 				| "file-loaded"
 				| "remove-file"
 				| "save-file"
@@ -204,6 +205,11 @@ declare namespace Acode {
 		| "add-folder"
 		| "change"
 		| "file-content-changed"
+		/**
+		 * `EditorFile.loadError` was set or cleared.
+		 * Available from versionCode 1034.
+		 */
+		| "file-load-error"
 		| "file-loaded"
 		| "init-open-file-list"
 		| "new-file"

@@ -12,6 +12,12 @@ declare namespace Acode {
 
 		loading: boolean;
 
+		/**
+		 * Why the last load stopped, while the tab stays open to try again.
+		 * Available from versionCode 1034.
+		 */
+		loadError: string | null;
+
 		deletedFile: boolean;
 
 		session: Ace.EditSession;

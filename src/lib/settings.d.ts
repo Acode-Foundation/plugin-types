@@ -23,26 +23,35 @@ declare namespace Acode {
 		init(): Promise<void>;
 
 		update(
-			settings: Partial<ISettings>,
-			showToast: boolean,
-			save: boolean,
+			settings?: Partial<ISettings>,
+			showToast?: boolean,
+			save?: boolean,
 		): Promise<void>;
 
 		reset(setting?: string): Promise<void>;
 
 		on<K extends keyof ISettings>(
-			event: `update:${K}`,
+			event: `update:${K}` | `update:${K}:after`,
 			callback: (value: ISettings[K]) => void,
 		): void;
 		on(event: "reset", callback: (value: ISettings) => void): void;
+		/**
+		 * Settings changed outside the settings pages: in `settings.json` or by
+		 * settings sync. Available from versionCode 1034.
+		 */
+		on(event: "reload", callback: () => void): void;
 
 		off<K extends keyof ISettings>(
-			event: `update:${K}`,
+			event: `update:${K}` | `update:${K}:after`,
 			callback: (value: ISettings[K]) => void,
 		): void;
 		off(event: "reset", callback: (value: ISettings) => void): void;
+		off(event: "reload", callback: () => void): void;
 
 		get<K extends keyof ISettings>(setting: K): ISettings[K];
+
+		/** Default value of a setting. Available from versionCode 1034. */
+		getDefault<K extends keyof ISettings>(setting: K): ISettings[K];
 
 		applyAnimationSetting(): Promise<void>;
 		applyLangSetting(): Promise<void>;
@@ -57,6 +66,7 @@ declare namespace Acode {
 			sortByName: boolean;
 		};
 		formatter: Record<string, unknown>;
+		/** Megabytes. Larger files open only after a warning. */
 		maxFileSize: number;
 		serverPort: number;
 		previewPort: number;
@@ -70,6 +80,8 @@ declare namespace Acode {
 			regExp: boolean;
 			wholeWord: boolean;
 		};
+		/** Search in files while typing. Available from versionCode 1034. */
+		searchInFilesOnType: boolean;
 		lang: string;
 		fontSize: string;
 		editorTheme: string;
@@ -95,8 +107,12 @@ declare namespace Acode {
 		showSpaces: boolean;
 		confirmOnExit: boolean;
 		lineHeight: number;
+		lineHeightMigrated: boolean;
 		leftMargin: number;
 		checkFiles: boolean;
+		checkForAppUpdates: boolean;
+		/** Available from versionCode 1034. */
+		countDiscoverViews: boolean;
 		desktopMode: boolean;
 		console: string;
 		keyboardMode: string;
@@ -106,6 +122,8 @@ declare namespace Acode {
 		reverseScrolling: boolean;
 		scrollSpeed: string;
 		customTheme: Record<string, string>;
+		/** Themes saved in the theme editor. Available from versionCode 1034. */
+		savedThemes: Record<string, unknown>[];
 		relativeLineNumbers: boolean;
 		elasticTabstops: boolean;
 		rtlText: boolean;
@@ -119,8 +137,14 @@ declare namespace Acode {
 		maxRetryCount: number;
 		showRetryToast: boolean;
 		showSideButtons: boolean;
+		showSponsorSidebarApp: boolean;
+		/** Suggest plugins for files Acode has no language mode for. */
+		recommendExtensions: boolean;
 		showAnnotations: boolean;
 		pluginsDisabled: Record<string, boolean>;
+		appIcon: string;
+		/** Available from versionCode 1030. */
+		showWelcomeOnStart: boolean;
 		/** Active file/folder icon pack ID. Defaults to `"builtin"`. */
 		iconTheme: string;
 		/** Editor renderer. `"canvas"` is experimental. */
